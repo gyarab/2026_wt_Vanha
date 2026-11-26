@@ -2,7 +2,7 @@
 
 ![Logo KitKat](https://logotyp.us/file/kit-kat.svg)
 
-Logo KitKat používá hlavně **červenou** a **bílou** barvu. Červené je pozadí a bílé je písmo.
+Logo KitKat používá hlavně **červenou** a **bílou** barvu. Bílé je pozadí a červené je písmo.
 
 **Červená** je velmi výrazná barva, která upoutá pozornost. Spojuje se s energií, vášní a chutí k jídlu, proto ji používá hodně značek jídla a nápojů. U KitKatu navíc evokuje radost a zážitek z čokolády.
 
