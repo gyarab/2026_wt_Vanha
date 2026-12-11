@@ -23,7 +23,7 @@ Stránka má tyto sekce:
 **Co se mění na mobilu:**
 - Navbar je na mobilu hamburger a menu se otevře v drawer panelu. Od MD je menu v řadě.
 - Pexeso má na mobilu 4 sloupce (4 × 4 karty), od MD 6 sloupců.
-- Stránka má modré pozadí a nemá vodorovný posuvník na 375, 768 ani 1280 px.
+- Stránka nemá vodorovný posuvník na 375, 768 ani 1280 px.
 
 ## 3. Wireframy
 
