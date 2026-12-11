@@ -75,6 +75,11 @@
         <p>
             Pexeso je oblíbená paměťová hra, ve které hledáš dvojice stejných obrázků. Na začátku hry je všech 16 karet otočených lícem dolů a náhodně zamíchaných. Každým tahem otočíš dvě karty a snažíš se zapamatovat si jejich umístění. Za každou nalezenou dvojici získáš bod. Počet tahů a nalezených dvojic můžeš sledovat během celé hry. Pokud chceš začít znovu, stačí kliknout na tlačítko |Nová hra|.
         </p>
+
+        <div id="plocha" class="row row-cols-4 g-3 my-5">
+            <!-- ZDE SE VYGENERUJÍ KARTY -->
+        </div>
+    
     </div>
 
     <!-- Bootstrap 6 – JS (je to ES modul => type="module") -->
@@ -82,6 +87,13 @@
 
     <script>
         // tvůj JavaScript (nebo ho dej do script.js)
+        const plocha = document.getElementById("plocha");
+
+
+
+        plocha.innerHTML = '<div class="col card"><img id="karta1" src="img/rub.jpg" alt="Karta 1"></div>';
+
+        
     </script>
 </body>
 </html>
