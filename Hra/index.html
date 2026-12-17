@@ -2,21 +2,59 @@
 <html lang="cs" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <!-- BEZ TOHOTO ŘÁDKU RESPONZIVITA NA MOBILU NEFUNGUJE -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pexeso</title>
 
-    <!-- Bootstrap 6 (alpha) – CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
 
     <style>
-            .nav-link {
-    font-weight: bold;
-    }
-
+        .nav-link {
+            font-weight: bold;
+        }
+        body {
+            overflow-x: hidden;
+        }
+        
+        #plocha {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        @media (min-width: 768px) {
+            #plocha {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+        .karta {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: #3f5e7e;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+        }
+        .karta.otocena {
+            background: white;
+            color: black;
+        }
+        .karta.nalezena {
+            background: #c8f2c8;
+            color: black;
+            cursor: default;
+        }
+        #konec {
+            display: none;
+        }
     </style>
 </head>
-<body>
+
 <nav class="navbar lg:navbar-expand bg-1">
     <div class="container">
 
@@ -43,19 +81,15 @@
             <div class="drawer-body">
 
                 <ul class="nav navbar-nav lg:ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="Úvod.html">Úvod</a>
-                    </li>
-
-                    
-                    
-                    <li class="nav-item">
-                        <a class="nav-link" href="Hra.html">Hra</a>
-                    </li>
-                    
+                
                     <li class="nav-item">
                         <a class="nav-link" href="jakHrát.html">Jak hrát?</a>
                     </li>
+
+                        <li class="nav-item">
+                        <a class="nav-link" href="Úvod.html">Úvod</a>
+                    </li>
+
                 </ul>
 
             </div>
@@ -65,35 +99,153 @@
 </nav>
 
 
+<body>
 
+<main class="container py-5" id="hra">
+    <h2 class="mb-3">Hra</h2>
 
-
-
-    <div class="container">
-        <h1 class="my-5">Pexeso</h1>
-
-        <p>
-            Pexeso je oblíbená paměťová hra, ve které hledáš dvojice stejných obrázků. Na začátku hry je všech 16 karet otočených lícem dolů a náhodně zamíchaných. Každým tahem otočíš dvě karty a snažíš se zapamatovat si jejich umístění. Za každou nalezenou dvojici získáš bod. Počet tahů a nalezených dvojic můžeš sledovat během celé hry. Pokud chceš začít znovu, stačí kliknout na tlačítko |Nová hra|.
-        </p>
-
-        <div id="plocha" class="row row-cols-4 g-3 my-5">
-            <!-- ZDE SE VYGENERUJÍ KARTY -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <div>Tahy: <strong id="tahy">0</strong></div>
+            <div>Dvojice: <strong id="dvojice">0</strong>/8</div>
         </div>
-    
+        <button id="novaHra" class="btn btn-secondary" type="button">Nová hra</button>
     </div>
 
-    <!-- Bootstrap 6 – JS (je to ES modul => type="module") -->
+    <p id="konec" class="fw-bold">Konec hry, vyhrál jsi!</p>
+
+    <div id="plocha">
+
+    </div>
+</main>
     <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
 
     <script>
-        // tvůj JavaScript (nebo ho dej do script.js)
-        const plocha = document.getElementById("plocha");
-
-
-
-        plocha.innerHTML = '<div class="col card"><img id="karta1" src="img/rub.jpg" alt="Karta 1"></div>';
-
         
+        var zvirata = ["🐶", "🐱", "🐭", "🐰", "🦊", "🐻", "🐼", "🐸"];
+
+        var plocha = document.getElementById("plocha");
+        var tahyText = document.getElementById("tahy");
+        var dvojiceText = document.getElementById("dvojice");
+        var konecText = document.getElementById("konec");
+        var tlacitko = document.getElementById("novaHra");
+
+        var karty = [];      
+        var prvni = -1;    
+        var druha = -1;       
+        var zamceno = false;   
+        var tahy = 0;
+        var dvojice = 0;
+
+        function michej(pole) {
+            for (var i = pole.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var pomocna = pole[i];
+                pole[i] = pole[j];
+                pole[j] = pomocna;
+            }
+        }
+
+        function vykresliKarty() {
+            plocha.innerHTML = "";
+            for (var i = 0; i < karty.length; i++) {
+                var karta = document.createElement("div");
+                karta.className = "karta";
+                karta.id = "karta" + i;
+                karta.textContent = "?";
+                karta.addEventListener("click", klikNaKartu);
+                plocha.appendChild(karta);
+            }
+        }
+
+        function novaHra() {
+            karty = [];
+            for (var i = 0; i < zvirata.length; i++) {
+                karty.push(zvirata[i]);
+                karty.push(zvirata[i]);
+            }
+            michej(karty);
+
+            prvni = -1;
+            druha = -1;
+            zamceno = false;
+            tahy = 0;
+            dvojice = 0;
+            tahyText.textContent = tahy;
+            dvojiceText.textContent = dvojice;
+            konecText.style.display = "none";
+
+            vykresliKarty();
+        }
+
+        function klikNaKartu(udalost) {
+            if (zamceno) {
+                return;
+            }
+
+            var karta = udalost.currentTarget;
+            var cislo = Number(karta.id.replace("karta", ""));
+
+            if (karta.classList.contains("otocena") || karta.classList.contains("nalezena")) {
+                return;
+            }
+
+            karta.classList.add("otocena");
+            karta.textContent = karty[cislo];
+
+            if (prvni === -1) {
+                prvni = cislo;
+            } else {
+       
+                druha = cislo;
+                tahy++;
+                tahyText.textContent = tahy;
+                zkontrolujDvojici();
+            }
+        }
+
+        function zkontrolujDvojici() {
+            var karta1 = document.getElementById("karta" + prvni);
+            var karta2 = document.getElementById("karta" + druha);
+
+            if (karty[prvni] === karty[druha]) {
+               
+                karta1.classList.remove("otocena");
+                karta2.classList.remove("otocena");
+                karta1.classList.add("nalezena");
+                karta2.classList.add("nalezena");
+                dvojice++;
+                dvojiceText.textContent = dvojice;
+                prvni = -1;
+                druha = -1;
+
+                if (dvojice === 8) {
+                    konecText.style.display = "block";
+                }
+            } else {
+               
+                zamceno = true;
+                setTimeout(otocZpet, 1000);
+            }
+        }
+
+        function otocZpet() {
+            var karta1 = document.getElementById("karta" + prvni);
+            var karta2 = document.getElementById("karta" + druha);
+
+            karta1.classList.remove("otocena");
+            karta2.classList.remove("otocena");
+            karta1.textContent = "?";
+            karta2.textContent = "?";
+
+            prvni = -1;
+            druha = -1;
+            zamceno = false;
+        }
+
+        tlacitko.addEventListener("click", novaHra);
+
+        novaHra();
     </script>
 </body>
 </html>
